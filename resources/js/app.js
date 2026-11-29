@@ -11,6 +11,7 @@ import './components/navigation';
 import './components/chatbot';
 import './components/adventures-reveal';
 import './components/password-toggle';
+import './components/landing-hero-video';
 
 import Alpine from 'alpinejs';
 

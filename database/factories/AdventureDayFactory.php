@@ -18,6 +18,11 @@ class AdventureDayFactory extends Factory
             'day_number' => fake()->numberBetween(1, 7),
             'title' => fake()->sentence(4),
             'description' => fake()->paragraph(),
+            'hourly_activities' => [[
+                'time' => '09:00 - 10:00',
+                'activity' => fake()->sentence(4),
+                'details' => fake()->sentence(10),
+            ]],
         ];
     }
 }

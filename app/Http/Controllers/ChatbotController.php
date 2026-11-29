@@ -8,6 +8,11 @@ class ChatbotController extends Controller
 {
     public function chat(Request $request)
     {
+        $timeout = max(1, (int) config('ollama.timeout', 120));
+        if (function_exists('set_time_limit')) {
+            set_time_limit($timeout + 15);
+        }
+
         $validated = $request->validate([
             'message' => 'required|string|max:1000',
         ]);
@@ -25,7 +30,7 @@ class ChatbotController extends Controller
             ],
         ];
 
-        $response = Http::timeout(120)->post(
+        $response = Http::timeout($timeout)->post(
             config('ollama.url') . '/api/chat',
             [
                 'model' => config('ollama.model'),

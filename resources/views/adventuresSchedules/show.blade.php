@@ -20,7 +20,7 @@
             </nav>
 
             <h1 class="text-2xl font-black text-slate-900">{{ $schedule->adventure->title }}</h1>
-            <p class="mt-1 text-sm text-slate-500">تفاصيل الموعد وبرنامج أيام المغامرة.</p>
+            <p class="mt-1 text-sm text-slate-500">تفاصيل الموعد وبرنامج المغامرة اليومي والأنشطة المقترحة لكل ساعة.</p>
 
             <div class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 <p class="rounded-lg bg-slate-50 p-4"><strong>رقم المغامرة:</strong> {{ $schedule->adventure_id }}</p>
@@ -41,32 +41,32 @@
             </div>
 
             @if ($schedule->adventure->days->isNotEmpty())
-                <div class="overflow-x-auto">
-                    <table class="min-w-[900px] divide-y divide-slate-200 text-right">
-                        <thead class="bg-slate-50 text-xs font-bold text-slate-600">
-                            <tr>
-                                <th class="px-4 py-3">اليوم</th>
-                                <th class="px-4 py-3">العنوان</th>
-                                <th class="px-4 py-3">الوصف</th>
-                        </thead>
-                        <tbody class="divide-y divide-slate-100 text-sm">
-                            @foreach ($schedule->adventure->days as $day)
-                                <tr>
-                                    <td class="px-3 py-3 text-sm font-medium text-slate-700">
-                                        Day {{ $day->day_number }}
-                                    </td>
+                <div class="space-y-4">
+                    @foreach ($schedule->adventure->days as $day)
+                        <article class="rounded-xl border border-slate-200 p-4 sm:p-5">
+                            <div>
+                                <p class="text-xs font-bold text-emerald-800">اليوم {{ $day->day_number }}</p>
+                                <h3 class="mt-1 text-lg font-black text-slate-900">{{ $day->title }}</h3>
+                                <p class="mt-2 text-sm leading-6 text-slate-600">{{ $day->description ?: 'لا يوجد وصف لهذا اليوم.' }}</p>
+                            </div>
 
-                                    <td class="px-3 py-3 text-sm font-semibold text-slate-800">
-                                        {{ $day->title }}
-                                    </td>
-
-                                    <td class="px-3 py-3 text-sm text-slate-600">
-                                        {{ $day->description ?: 'No description' }}
-                                    </td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
+                            @if (!empty($day->hourly_activities))
+                                <ol class="mt-4 grid gap-3 sm:grid-cols-2">
+                                    @foreach ($day->hourly_activities as $activity)
+                                        <li class="rounded-lg bg-slate-50 p-4">
+                                            <p class="text-xs font-bold text-emerald-800">{{ $activity['time'] ?? '—' }}</p>
+                                            <h4 class="mt-1 font-bold text-slate-900">{{ $activity['activity'] ?? '' }}</h4>
+                                            @if (filled($activity['details'] ?? null))
+                                                <p class="mt-1 text-sm leading-6 text-slate-600">{{ $activity['details'] }}</p>
+                                            @endif
+                                        </li>
+                                    @endforeach
+                                </ol>
+                            @else
+                                <p class="mt-4 rounded-lg bg-slate-50 p-3 text-sm text-slate-500">لم تُضف أنشطة مقترحة لكل ساعة بعد.</p>
+                            @endif
+                        </article>
+                    @endforeach
                 </div>
             @else
                 <p class="rounded-lg bg-slate-50 p-5 text-sm text-slate-500">لم تتم إضافة أيام لهذه المغامرة بعد.</p>

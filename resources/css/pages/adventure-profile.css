@@ -504,6 +504,48 @@ input {
     line-height: 1.9;
 }
 
+.timeline-hourly-activities {
+    display: grid;
+    gap: 9px;
+    margin-top: 12px;
+    padding: 0;
+    list-style: none;
+}
+
+.timeline-hourly-activity {
+    display: grid;
+    grid-template-columns: minmax(95px, 0.3fr) minmax(0, 1fr);
+    gap: 12px;
+    border: 1px solid rgba(30, 41, 59, 0.08);
+    border-radius: 10px;
+    background: #faf9f6;
+    padding: 12px;
+}
+
+.timeline-hourly-time {
+    color: #9b7448;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.timeline-hourly-activity h4 {
+    color: #111c2d;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.timeline-item .timeline-hourly-activity p,
+.timeline-hourly-empty {
+    margin-top: 4px;
+    color: #58423c;
+    font-size: 11px;
+    line-height: 1.8;
+}
+
+.timeline-hourly-empty {
+    margin-top: 10px;
+}
+
 .booking-card {
     position: sticky;
     top: 20px;
@@ -770,5 +812,10 @@ input {
 
     .card {
         padding: 15px;
+    }
+
+    .timeline-hourly-activity {
+        grid-template-columns: 1fr;
+        gap: 4px;
     }
 }

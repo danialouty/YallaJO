@@ -362,10 +362,23 @@ class SecurityIntegrationTest extends TestCase
 
         Http::preventStrayRequests();
         Http::fake(['*/api/chat' => Http::response(['message' => ['content' => json_encode([
-            'days' => [['title' => 'Suggested day', 'description' => 'Suggested itinerary']],
+            'days' => [[
+                'title' => 'Suggested day',
+                'description' => 'Suggested itinerary',
+                'hourly_activities' => [[
+                    'time' => '10:00 - 11:00',
+                    'activity' => 'Suggested activity',
+                    'details' => 'Suggested activity details',
+                ]],
+            ]],
         ])]])]);
         $this->postJson(route('adventure-schedules.days.generate', $schedule))
-            ->assertOk()->assertJsonPath('days.0.title', 'Suggested day');
+            ->assertOk()
+            ->assertJsonPath('days.0.title', 'Suggested day')
+            ->assertJsonPath('days.0.hourly_activities.0.activity', 'Suggested activity');
+        Http::assertSent(fn ($request) => is_array($request['format'])
+            && $request['format']['properties']['days']['minItems'] === 1
+            && $request['format']['properties']['days']['maxItems'] === 1);
         $this->assertDatabaseCount('adventure_days', 0);
 
         $this->post(route('adventure-schedules.store'), [
