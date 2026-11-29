@@ -30,11 +30,6 @@
             <span>مشاهد من</span>
             <strong>الأردن</strong>
         </div>
-        <button type="button" class="landing-video-toggle" data-landing-video-toggle hidden
-            aria-label="إيقاف فيديو الخلفية" aria-pressed="false">
-            <span data-landing-video-toggle-icon aria-hidden="true">Ⅱ</span>
-        </button>
-
         <div class="mx-auto flex min-h-[540px] max-w-[1360px] flex-col items-center justify-center px-4 py-12 text-center sm:px-6 lg:min-h-[680px] lg:px-12 lg:py-16">
             <p class="mb-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/15 px-4 py-1.5 text-xs text-white backdrop-blur-sm">
                 <span class="text-orange-200" aria-hidden="true">✦</span>
