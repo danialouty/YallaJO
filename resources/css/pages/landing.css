@@ -13,8 +13,7 @@
     opacity: 0;
 }
 
-.landing-video-location,
-.landing-video-toggle {
+.landing-video-location {
     position: absolute;
     z-index: 1;
     bottom: 16px;
@@ -38,19 +37,7 @@
     color: rgba(255, 255, 255, 0.72);
 }
 
-.landing-video-toggle {
-    left: 16px;
-    display: inline-grid;
-    width: 40px;
-    height: 40px;
-    place-items: center;
-    border-radius: 50%;
-    font-size: 14px;
-    cursor: pointer;
-}
-
-.landing-video-location[hidden],
-.landing-video-toggle[hidden] {
+.landing-video-location[hidden] {
     display: none;
 }
 
@@ -59,8 +46,7 @@
         display: none;
     }
 
-    .landing-video-location,
-    .landing-video-toggle {
+    .landing-video-location {
         display: none;
     }
 }
