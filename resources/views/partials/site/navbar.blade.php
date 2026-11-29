@@ -83,15 +83,6 @@
 
         {{-- Desktop Account Actions --}}
         <div class="hidden items-center gap-3 lg:flex">
-
-            <span
-                class="rounded-full border border-outline/40
-                       px-3 py-1 text-xs text-muted"
-                title="اللغة الإنجليزية غير مفعلة بعد"
-            >
-                EN
-            </span>
-
             @guest
                 @if (Route::has('login'))
                     <a
