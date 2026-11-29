@@ -129,7 +129,12 @@ class AdventureSchedulesController extends Controller
 
         try {
             return response()->json([
-                'days' => $generator->generate($adventure_schedules->adventure, $dayCount),
+                'days' => $generator->generate(
+                    $adventure_schedules->adventure,
+                    $dayCount,
+                    $adventure_schedules->starts_at?->format('Y-m-d H:i'),
+                    $adventure_schedules->ends_at?->format('Y-m-d H:i')
+                ),
             ]);
         } catch (\Throwable $exception) {
             report($exception);
@@ -165,7 +170,17 @@ class AdventureSchedulesController extends Controller
             ],
             'title' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
+            'hourly_activities' => ['sometimes', 'array', 'max:24'],
+            'hourly_activities.*.time' => ['required', 'string', 'max:30'],
+            'hourly_activities.*.activity' => ['required', 'string', 'max:255'],
+            'hourly_activities.*.details' => ['nullable', 'string', 'max:2000'],
+            'hourly_activities_present' => ['sometimes', 'boolean'],
         ]);
+
+        if (array_key_exists('hourly_activities_present', $validated)) {
+            unset($validated['hourly_activities_present']);
+            $validated['hourly_activities'] ??= [];
+        }
 
         $adventure_day->update($validated);
 
@@ -226,6 +241,11 @@ class AdventureSchedulesController extends Controller
             'days.*.day_number' => ['sometimes', 'required', 'integer', 'min:1'],
             'days.*.title' => ['required', 'string', 'max:255'],
             'days.*.description' => ['nullable', 'string'],
+            'days.*.hourly_activities' => ['sometimes', 'array', 'max:24'],
+            'days.*.hourly_activities.*.time' => ['required', 'string', 'max:30'],
+            'days.*.hourly_activities.*.activity' => ['required', 'string', 'max:255'],
+            'days.*.hourly_activities.*.details' => ['nullable', 'string', 'max:2000'],
+            'days.*.hourly_activities_present' => ['sometimes', 'boolean'],
         ])['days'] ?? [];
         $numbers = array_column($validatedDays, 'day_number');
         if (count($numbers) !== count(array_unique($numbers))) {
@@ -235,6 +255,12 @@ class AdventureSchedulesController extends Controller
         }
 
         foreach ($validatedDays as $dayId => $dayData) {
+            $activitiesWereSubmitted = array_key_exists('hourly_activities_present', $dayData);
+            unset($dayData['hourly_activities_present']);
+            if ($activitiesWereSubmitted) {
+                $dayData['hourly_activities'] ??= [];
+            }
+
             $day = AdventureDay::where('adventure_id', $adventure_schedules->adventure_id)
                 ->findOrFail($dayId);
             $conflict = isset($dayData['day_number'])
@@ -285,14 +311,29 @@ class AdventureSchedulesController extends Controller
             'days' => ['required', 'array', 'list', 'size:'.$expectedDayCount],
             'days.*.title' => ['required', 'string', 'max:255'],
             'days.*.description' => ['nullable', 'string'],
+            'days.*.hourly_activities' => ['sometimes', 'array', 'max:24'],
+            'days.*.hourly_activities.*.time' => ['required', 'string', 'max:30'],
+            'days.*.hourly_activities.*.activity' => ['required', 'string', 'max:255'],
+            'days.*.hourly_activities.*.details' => ['nullable', 'string', 'max:2000'],
+            'days.*.hourly_activities_present' => ['sometimes', 'boolean'],
         ]);
 
         DB::transaction(function () use ($validated, $schedule, $expectedDayCount) {
             for ($index = 0; $index < $expectedDayCount; $index++) {
                 $day = $validated['days'][$index];
+                $activitiesWereSubmitted = array_key_exists('hourly_activities_present', $day);
+                unset($day['hourly_activities_present']);
+                $dayAttributes = [
+                    'title' => $day['title'],
+                    'description' => $day['description'] ?? null,
+                ];
+                if ($activitiesWereSubmitted) {
+                    $dayAttributes['hourly_activities'] = $day['hourly_activities'] ?? [];
+                }
+
                 AdventureDay::updateOrCreate(
                     ['adventure_id' => $schedule->adventure_id, 'day_number' => $index + 1],
-                    ['title' => $day['title'], 'description' => $day['description'] ?? null]
+                    $dayAttributes
                 );
             }
         });

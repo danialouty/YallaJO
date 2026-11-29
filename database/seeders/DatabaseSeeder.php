@@ -261,6 +261,12 @@ class DatabaseSeeder extends Seeder
                 'day_number' => 1,
                 'title' => 'الوصول والانطلاق في مسار الموجب',
                 'description' => 'التجمع عند نقطة الالتقاء، فحص المعدات، شرح تعليمات السلامة، ثم بدء المسار المائي.',
+                'hourly_activities' => $this->encodeHourlyActivities([
+                    ['time' => '08:00 - 09:00', 'activity' => 'التجمع وفحص المعدات', 'details' => 'التأكد من الملابس والأحذية المناسبة وشرح تعليمات السلامة.'],
+                    ['time' => '09:00 - 10:00', 'activity' => 'بدء المسار المائي', 'details' => 'اتباع توجيهات المرشد عند دخول المسار وبين الصخور والشلالات.'],
+                    ['time' => '10:00 - 11:00', 'activity' => 'متابعة المسار والاستراحة', 'details' => 'مواصلة النشاط بوتيرة المجموعة والتوقف للراحة عند الحاجة.'],
+                    ['time' => '11:00 - 12:00', 'activity' => 'العودة إلى نقطة التجمع', 'details' => 'إنهاء المسار والعودة مع المرشد بعد التأكد من سلامة المجموعة.'],
+                ]),
                 'created_at' => $now,
                 'updated_at' => $now,
             ],
@@ -270,6 +276,11 @@ class DatabaseSeeder extends Seeder
                 'day_number' => 1,
                 'title' => 'مسار الغابة والاستراحة',
                 'description' => 'التجمع عند مدخل المحمية، المشي في المسار المحدد، ثم استراحة قصيرة للتصوير.',
+                'hourly_activities' => $this->encodeHourlyActivities([
+                    ['time' => '09:00 - 10:00', 'activity' => 'التجمع والاستعداد للمشي', 'details' => 'الالتقاء عند مدخل المحمية ومراجعة متطلبات المسار.'],
+                    ['time' => '10:00 - 11:00', 'activity' => 'استكشاف مسار الغابة', 'details' => 'المشي مع المرشد بين أشجار البلوط والصنوبر.'],
+                    ['time' => '11:00 - 12:00', 'activity' => 'استراحة وتصوير', 'details' => 'التوقف عند نقاط المشاهدة ثم العودة إلى نقطة البداية.'],
+                ]),
                 'created_at' => $now,
                 'updated_at' => $now,
             ],
@@ -279,6 +290,12 @@ class DatabaseSeeder extends Seeder
                 'day_number' => 1,
                 'title' => 'الوصول والتخييم',
                 'description' => 'استقبال المشاركين، توزيع أماكن الإقامة، جولة صحراوية، ثم العشاء ومشاهدة النجوم.',
+                'hourly_activities' => $this->encodeHourlyActivities([
+                    ['time' => '15:00 - 16:00', 'activity' => 'الوصول واستقبال المشاركين', 'details' => 'الالتقاء بالمرشد ومراجعة مستلزمات الإقامة في المخيم.'],
+                    ['time' => '16:00 - 17:00', 'activity' => 'جولة صحراوية قصيرة', 'details' => 'التعرّف على المنطقة برفقة المرشد والتوقف للراحة عند الحاجة.'],
+                    ['time' => '17:00 - 18:00', 'activity' => 'العودة إلى المخيم والاستراحة', 'details' => 'الاستعداد للمساء في المخيم وفق ترتيبات المنظّم.'],
+                    ['time' => '20:00 - 21:00', 'activity' => 'العشاء ومشاهدة النجوم', 'details' => 'تناول العشاء ومشاهدة السماء ليلاً إذا سمحت الظروف.'],
+                ]),
                 'created_at' => $now,
                 'updated_at' => $now,
             ],
@@ -288,6 +305,11 @@ class DatabaseSeeder extends Seeder
                 'day_number' => 1,
                 'title' => 'جولة الدراجات بمحاذاة البحر الميت',
                 'description' => 'توزيع الدراجات والخوذ، شرح مسار الجولة، ثم الانطلاق مع توقفات للتصوير والاستراحة.',
+                'hourly_activities' => $this->encodeHourlyActivities([
+                    ['time' => '07:30 - 08:30', 'activity' => 'تجهيز الدراجات والخوذ', 'details' => 'استلام الدراجة والخوذة ومراجعة تعليمات السلامة.'],
+                    ['time' => '08:30 - 09:30', 'activity' => 'الانطلاق على المسار', 'details' => 'اتباع المسار المحدد مع المرشد والحفاظ على وتيرة مناسبة للمجموعة.'],
+                    ['time' => '09:30 - 10:00', 'activity' => 'استراحة وختام الجولة', 'details' => 'التوقف للتصوير ثم العودة إلى نقطة البداية.'],
+                ]),
                 'created_at' => $now,
                 'updated_at' => $now,
             ],
@@ -526,5 +548,10 @@ class DatabaseSeeder extends Seeder
             ],
         ]);
 
+    }
+
+    private function encodeHourlyActivities(array $activities): string
+    {
+        return json_encode($activities, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
     }
 }

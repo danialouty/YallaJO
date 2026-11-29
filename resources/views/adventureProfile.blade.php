@@ -238,6 +238,23 @@
                                 @if ($day->description)
                                     <p>{{ $day->description }}</p>
                                 @endif
+                                @if (!empty($day->hourly_activities))
+                                    <ol class="timeline-hourly-activities" aria-label="أنشطة اليوم حسب الساعة">
+                                        @foreach ($day->hourly_activities as $hourlyActivity)
+                                            <li class="timeline-hourly-activity">
+                                                <span class="timeline-hourly-time">{{ $hourlyActivity['time'] ?? '—' }}</span>
+                                                <div>
+                                                    <h4>{{ $hourlyActivity['activity'] ?? '' }}</h4>
+                                                    @if (filled($hourlyActivity['details'] ?? null))
+                                                        <p>{{ $hourlyActivity['details'] }}</p>
+                                                    @endif
+                                                </div>
+                                            </li>
+                                        @endforeach
+                                    </ol>
+                                @else
+                                    <p class="timeline-hourly-empty">لم تُضف أنشطة لكل ساعة لهذا اليوم بعد.</p>
+                                @endif
                             </div>
                         @empty
                             <p class="text-sm text-slate-500">لم تتم إضافة برنامج الرحلة بعد.</p>

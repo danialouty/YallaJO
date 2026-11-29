@@ -26,7 +26,7 @@
                     <div class="sm:col-span-2">
                         <button type="button" id="generate-itinerary"
                             data-endpoint="{{ route('adventure-schedules.days.generate', $adventure_schedules) }}"
-                            class="rounded-lg bg-emerald-100 px-5 py-2.5 text-sm font-bold text-emerald-900 hover:bg-emerald-200">✦ أعد ملء الأيام بالذكاء الاصطناعي</button>
+                            class="rounded-lg bg-emerald-100 px-5 py-2.5 text-sm font-bold text-emerald-900 hover:bg-emerald-200">✦ أعد إنشاء البرنامج التفصيلي بالذكاء الاصطناعي</button>
                         <p id="ai-status" class="mt-2 text-sm text-slate-600" role="status" aria-live="polite"></p>
                     </div>
                 @endif
@@ -72,10 +72,11 @@
                         </option>
                     </select>
                 </label>
-                <div class="space-y-4 sm:col-span-2">
+                <div id="day-rows" class="space-y-4 sm:col-span-2">
                     <h2 class="text-lg font-black text-slate-900">برنامج أيام المغامرة</h2>
                     @forelse ($adventure_schedules->adventure->days as $day)
-                        <fieldset class="ai-day-row rounded-xl border border-slate-200 p-4">
+                        @php($hourlyActivities = old('days.' . $day->id . '.hourly_activities', $day->hourly_activities ?? []))
+                        <fieldset class="ai-day-row rounded-xl border border-slate-200 p-4" data-day-row>
                             <legend class="px-2 text-sm font-bold text-slate-700">اليوم {{ $day->day_number }}</legend>
                             <div class="grid gap-3 sm:grid-cols-2">
 
@@ -88,6 +89,38 @@
                                     <textarea name="days[{{ $day->id }}][description]" rows="3"
                                         data-ai-day-description class="mt-1 w-full rounded-lg border-slate-300 text-sm">{{ old('days.' . $day->id . '.description', $day->description) }}</textarea>
                                 </label>
+                                <div class="sm:col-span-2" data-hourly-activities data-day-key="{{ $day->id }}">
+                                    <input type="hidden" name="days[{{ $day->id }}][hourly_activities_present]" value="1">
+                                    <h3 class="mb-2 text-sm font-bold text-slate-700">الأنشطة حسب الساعة</h3>
+                                    <div class="space-y-3" data-hourly-activity-list>
+                                        @foreach ($hourlyActivities as $activityIndex => $activity)
+                                            @php($activity = is_array($activity) ? $activity : [])
+                                            <div class="grid gap-3 rounded-lg bg-slate-50 p-3 sm:grid-cols-2" data-hourly-activity>
+                                                <label class="text-xs font-semibold text-slate-600">الوقت المقترح
+                                                    <input type="text" name="days[{{ $day->id }}][hourly_activities][{{ $activityIndex }}][time]"
+                                                        value="{{ old('days.' . $day->id . '.hourly_activities.' . $activityIndex . '.time', $activity['time'] ?? '') }}"
+                                                        placeholder="08:00 - 09:00" maxlength="30" required data-activity-field="time"
+                                                        class="mt-1 w-full rounded-lg border-slate-300 text-sm">
+                                                </label>
+                                                <label class="text-xs font-semibold text-slate-600">النشاط
+                                                    <input type="text" name="days[{{ $day->id }}][hourly_activities][{{ $activityIndex }}][activity]"
+                                                        value="{{ old('days.' . $day->id . '.hourly_activities.' . $activityIndex . '.activity', $activity['activity'] ?? '') }}"
+                                                        maxlength="255" required data-activity-field="activity"
+                                                        class="mt-1 w-full rounded-lg border-slate-300 text-sm">
+                                                </label>
+                                                <label class="text-xs font-semibold text-slate-600 sm:col-span-2">تفاصيل النشاط
+                                                    <textarea name="days[{{ $day->id }}][hourly_activities][{{ $activityIndex }}][details]"
+                                                        rows="2" maxlength="2000" data-activity-field="details"
+                                                        class="mt-1 w-full rounded-lg border-slate-300 text-sm">{{ old('days.' . $day->id . '.hourly_activities.' . $activityIndex . '.details', $activity['details'] ?? '') }}</textarea>
+                                                </label>
+                                                <button type="button" data-remove-hourly-activity
+                                                    class="justify-self-start text-xs font-bold text-red-700 hover:text-red-900">حذف النشاط</button>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                    <button type="button" data-add-hourly-activity
+                                        class="mt-3 rounded-lg bg-white px-3 py-2 text-xs font-bold text-brand shadow-sm ring-1 ring-slate-200 hover:bg-slate-50">＋ إضافة نشاط لكل ساعة</button>
+                                </div>
                             </div>
                         </fieldset>
                     @empty
@@ -106,41 +139,6 @@
         </section>
     </main>
     @if ($adventure_schedules->adventure->days->isNotEmpty())
-        <script>
-            const generateButton = document.getElementById('generate-itinerary');
-            const aiStatus = document.getElementById('ai-status');
-
-            generateButton.addEventListener('click', async () => {
-                generateButton.disabled = true;
-                aiStatus.textContent = 'يتم إعداد اقتراح البرنامج بالذكاء الاصطناعي...';
-
-                try {
-                    const response = await fetch(generateButton.dataset.endpoint, {
-                        method: 'POST',
-                        headers: {
-                            'Accept': 'application/json',
-                            'X-CSRF-TOKEN': document.querySelector('input[name="_token"]').value,
-                        },
-                    });
-                    const result = await response.json();
-                    if (!response.ok) throw new Error(result.message || 'تعذر توليد البرنامج.');
-
-                    const rows = [...document.querySelectorAll('.ai-day-row')];
-                    if (!Array.isArray(result.days) || result.days.length !== rows.length) {
-                        throw new Error('تعذر إعداد عدد الأيام المتوقع.');
-                    }
-
-                    rows.forEach((row, index) => {
-                        row.querySelector('[data-ai-day-title]').value = result.days[index].title;
-                        row.querySelector('[data-ai-day-description]').value = result.days[index].description;
-                    });
-                    aiStatus.textContent = 'تم ملء الأيام بالاقتراح. راجع التفاصيل قبل حفظها.';
-                } catch (error) {
-                    aiStatus.textContent = error.message;
-                } finally {
-                    generateButton.disabled = false;
-                }
-            });
-        </script>
+        @include('adventuresSchedules.partials.hourly-activity-scripts')
     @endif
 </x-app-layout>

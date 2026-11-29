@@ -17,7 +17,15 @@ class AdventureDay extends Model
         'day_number',
         'title',
         'description',
+        'hourly_activities',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'hourly_activities' => 'array',
+        ];
+    }
 
     // Relationship with Adventure
     public function adventure()

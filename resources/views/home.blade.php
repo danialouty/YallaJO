@@ -11,8 +11,29 @@
             alt=""
             aria-hidden="true"
             fetchpriority="high"
-            class="absolute inset-0 -z-20 h-full w-full object-cover object-center">
+            class="absolute inset-0 -z-30 h-full w-full object-cover object-center">
+        {{-- User-provided Jordan adventure video. --}}
+        <video
+            data-landing-video
+            class="landing-hero-video absolute inset-0 -z-20 h-full w-full object-cover object-center is-loading"
+            muted
+            loop
+            playsinline
+            preload="metadata"
+            poster="https://www.nomade-aventure.com/Content/Images/ImgProduits/JOR/10032/645135_Panorama_lg.ori.jpg"
+            aria-hidden="true"
+            tabindex="-1">
+            <source src="{{ asset('videos/landing-hero.mp4') }}" type="video/mp4">
+        </video>
         <div class="absolute inset-0 -z-10 bg-gradient-to-b from-ink/85 via-ink/60 to-ink/95"></div>
+        <div class="landing-video-location" aria-hidden="true">
+            <span>مشاهد من</span>
+            <strong>الأردن</strong>
+        </div>
+        <button type="button" class="landing-video-toggle" data-landing-video-toggle hidden
+            aria-label="إيقاف فيديو الخلفية" aria-pressed="false">
+            <span data-landing-video-toggle-icon aria-hidden="true">Ⅱ</span>
+        </button>
 
         <div class="mx-auto flex min-h-[540px] max-w-[1360px] flex-col items-center justify-center px-4 py-12 text-center sm:px-6 lg:min-h-[680px] lg:px-12 lg:py-16">
             <p class="mb-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/15 px-4 py-1.5 text-xs text-white backdrop-blur-sm">

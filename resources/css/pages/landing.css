@@ -4,6 +4,67 @@
         radial-gradient(circle at 88% 78%, rgba(63, 102, 83, 0.22), transparent 24rem);
 }
 
+.landing-hero-video {
+    pointer-events: none;
+    transition: opacity 450ms ease;
+}
+
+.landing-hero-video.is-loading {
+    opacity: 0;
+}
+
+.landing-video-location,
+.landing-video-toggle {
+    position: absolute;
+    z-index: 1;
+    bottom: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    background: rgba(17, 28, 45, 0.58);
+    color: #fff;
+    backdrop-filter: blur(8px);
+}
+
+.landing-video-location {
+    right: 16px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border-radius: 999px;
+    padding: 8px 13px;
+    font-size: 11px;
+}
+
+.landing-video-location span {
+    color: rgba(255, 255, 255, 0.72);
+}
+
+.landing-video-toggle {
+    left: 16px;
+    display: inline-grid;
+    width: 40px;
+    height: 40px;
+    place-items: center;
+    border-radius: 50%;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.landing-video-location[hidden],
+.landing-video-toggle[hidden] {
+    display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .landing-hero-video {
+        display: none;
+    }
+
+    .landing-video-location,
+    .landing-video-toggle {
+        display: none;
+    }
+}
+
 .landing-reveal {
     opacity: 0;
     transform: translateY(8px);

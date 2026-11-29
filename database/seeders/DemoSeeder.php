@@ -206,6 +206,7 @@ class DemoSeeder extends Seeder
                     'day_number' => $dayNumber,
                     'title' => $title,
                     'description' => $description,
+                    'hourly_activities' => $this->demoHourlyActivities($title, $description),
                 ]);
                 AdventureDay::updateOrCreate(
                     ['adventure_id' => $adventure->id, 'day_number' => $dayNumber],
@@ -308,5 +309,31 @@ class DemoSeeder extends Seeder
                 'password' => $generatedUser->password,
             ]
         );
+    }
+
+    private function demoHourlyActivities(string $title, string $description): array
+    {
+        return [
+            [
+                'time' => '08:00 - 09:00',
+                'activity' => 'Meet the group and prepare',
+                'details' => 'Check personal gear and review the guide’s instructions before setting out.',
+            ],
+            [
+                'time' => '09:00 - 10:00',
+                'activity' => $title,
+                'details' => $description,
+            ],
+            [
+                'time' => '10:00 - 11:00',
+                'activity' => 'Continue the guided route',
+                'details' => 'Follow the planned route with time for a short rest and viewpoints.',
+            ],
+            [
+                'time' => '11:00 - 12:00',
+                'activity' => 'Wrap up and return with the guide',
+                'details' => 'Regroup and return to the meeting point with the guide.',
+            ],
+        ];
     }
 }
